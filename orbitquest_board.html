@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrbitQuest - Space Competitions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050510;
+            --accent-blue: #00f0ff;
+            --accent-purple: #8a2be2;
+            --text-main: #ffffff;
+            --text-muted: #a0a0b0;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            /* Hide scrollbars for the display board */
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Animated Background Gradient */
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at 15% 50%, rgba(138, 43, 226, 0.15), transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(0, 240, 255, 0.1), transparent 50%);
+            z-index: -1;
+            animation: pulseBg 10s infinite alternate ease-in-out;
+        }
+
+        @keyframes pulseBg {
+            0% {
+                opacity: 0.8;
+                transform: scale(1);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+        }
+
+        /* Layout */
+        .container {
+            width: 90%;
+            max-width: 1600px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header / Logo Area */
+        header {
+            padding: 40px 0 20px;
+            text-align: center;
+            flex-shrink: 0;
+            z-index: 10;
+            background: linear-gradient(180deg, var(--bg-color) 60%, transparent);
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        /* Scrolling Area */
+        .scroll-wrapper {
+            flex-grow: 1;
+            position: relative;
+            overflow: hidden;
+            mask-image: linear-gradient(to bottom, transparent, black 5%, black 95%, transparent);
+            -webkit-mask-image: linear-gradient(to bottom, transparent, black 5%, black 95%, transparent);
+        }
+
+        .scroll-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            padding: 20px 0;
+            justify-content: center;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 30px;
+            width: calc(50% - 15px);
+            /* 2 columns */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: scale(1.02);
+            border-color: var(--accent-blue);
+        }
+
+        .agency-badge {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--accent-blue);
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            color: #fff;
+            line-height: 1.2;
+        }
+
+        .card-details {
+            display: flex;
+            gap: 20px;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-icon {
+            color: var(--accent-purple);
+        }
+
+        .card-desc {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: #d0d0d0;
+            margin-top: auto;
+        }
+
+        /* removed qr placeholder */
+
+        /* Category Header in the scroll */
+        .category-header {
+            width: 100%;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.5rem;
+            color: #fff;
+            padding: 40px 20px 20px;
+            border-bottom: 2px solid var(--accent-purple);
+            margin-bottom: 20px;
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background"></div>
+
+    <div class="container">
+        <header>
+            <h1>OrbitQuest</h1>
+            <div class="subtitle">Global Space Competitions Discovery Portal</div>
+        </header>
+
+        <div class="scroll-wrapper" id="scrollWrapper">
+            <div class="scroll-content" id="scrollContent">
+                <!-- Content will be injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const competitions = [
+            { category: "🚀 Global Government Space Agencies", isHeader: true },
+            { agency: "NASA", title: "TechRise Student Challenge", grades: "Grades 6–12", type: "Suborbital Experiments", desc: "Science & experiments on suborbital flights", url: "https://www.nasa.gov/stmd-flight-opportunities/access-flight-tests/techrise/" },
+            { agency: "NASA", title: "Student Launch Challenge", grades: "Grades 6–12", type: "Rocketry", desc: "High-powered rocketry design & launch", url: "https://www.nasa.gov/learning-resources/nasa-student-launch/" },
+            { agency: "NASA", title: "Dream with Us – High School Design Challenge", grades: "Grades 9–12", type: "Aerospace Innovation", desc: "Aerospace engineering innovation", url: "https://www.nasa.gov/directorates/armd/dream-with-us-high-school-design-challenge/" },
+            { agency: "ISS National Lab", title: "Genes in Space", grades: "Grades 7–12", type: "DNA Experiments", desc: "DNA experiments launched to the ISS", url: "https://www.genesinspace.org/us-contest/" },
+            { agency: "ESA", title: "Astro Pi – Mission Zero & Mission Space Lab", grades: "Up to age 19", type: "Coding in Space", desc: "Code runs on the ISS | Free | ESA member countries", url: "https://astro-pi.org/" },
+            { agency: "ESA", title: "CanSat Competition", grades: "Ages 14–19", type: "Satellite Design", desc: "Build a satellite in a soda can", url: "https://www.esa.int/Education/CanSat/" },
+            { agency: "ESA", title: "Moon Camp Challenge", grades: "Grades 6–11", type: "Space Outpost Design", desc: "Design a human space outpost | ESA + Airbus Foundation", url: "https://mooncampchallenge.org/" },
+            { agency: "JAXA / NASA", title: "Kibo Robot Programming Challenge", grades: "High school & university", type: "Robotics Programming", desc: "Programme robots aboard the ISS", url: "https://iss.jaxa.jp/en/kuoa/" },
+            { agency: "NASA", title: "Space Apps Challenge", grades: "All ages", type: "Global Hackathon", desc: "Build solutions using NASA open data | Annual October event", url: "https://www.spaceappschallenge.org/" },
+
+            { category: "🛰️ Global Competitions (Private & Non-Profit)", isHeader: true },
+            { agency: "NSS", title: "Gerard K. O'Neill Space Settlement Contest", grades: "Ages 11–18", type: "Design", desc: "Design space settlements | Open globally", url: "https://nss.org/contests/" },
+            { agency: "NSS", title: "Live in a Healthy Space Design Competition", grades: "Ages 12–18", type: "Agriculture", desc: "Design agricultural modules for space settlements", url: "https://nss.org/contests/" },
+            { agency: "Space Foundation", title: "Space Sustainability Competition", grades: "Grades 6–8", type: "Sustainability", desc: "Solve sustainable living in orbit/moon challenges", url: "https://www.spacefoundation.org/" },
+            { agency: "IAAC", title: "Int. Astronomy & Astrophysics Competition", grades: "High school", type: "Online Contest", desc: "High school students globally | Online | Three-round competition", url: "https://iaac.space/" },
+            { agency: "IOAA", title: "Int. Olympiad on Astronomy & Astrophysics", grades: "High school", type: "Olympiad", desc: "High school students | Annual | Via national committees", url: "https://www.ioaa2025.org/" },
+            { agency: "Euro-Asian Astronomical Society", title: "International Astronomy Olympiad (IAO)", grades: "Ages 14–18", type: "Olympiad", desc: "Organized by Euro-Asian Astronomical Society", url: "https://www.issp.ac.ru/iao/" },
+            { agency: "ISO", title: "International Space Olympiad", grades: "Grades 5–12", type: "Global Quiz", desc: "Global quiz | Prize: free trip to NASA", url: "https://internationalspaceolympiad.com/" },
+            { agency: "MIT / ISS", title: "Zero Robotics", grades: "Middle & high school", type: "Robotics", desc: "Programme ISS robots | Free to join", url: "https://zerorobotics.mit.edu/" },
+            { agency: "SSDC", title: "Space Settlement Design Competitions", grades: "High school", type: "Engineering", desc: "High school students worldwide | Aerospace engineering challenges", url: "https://www.aerospaceeducationcompetitions.org/" },
+            { agency: "Conrad Challenge", title: "Conrad Challenge", grades: "Ages 13–18", type: "STEM Innovation", desc: "STEM innovation including space track", url: "https://conrad.spacecenter.org/" },
+            { agency: "TARC", title: "Team America Rocketry Challenge", grades: "Grades 6–12", type: "Rocketry", desc: "World's largest student rocket competition", url: "https://rocketcontest.org/" },
+
+            { category: "🌍 UAE-Specific Competitions", isHeader: true },
+            { agency: "MBRSC / JAXA", title: "Kibo-RPC UAE Edition", grades: "UAE students", type: "Robotics Programming", desc: "Programme robots on the ISS | Via MBRSC", url: "https://u.ae/en/about-the-uae/science-and-technology/key-sectors-in-science-and-technology/space-science-and-technology/contests-to-promote-space-research" },
+            { agency: "MBRSC", title: "Science in Space Competition", grades: "UAE school teams", type: "Microgravity Research", desc: "UAE school teams | Conduct microgravity experiments", url: "https://www.mbrsc.ae/" },
+            { agency: "MBRSC", title: "UAE Zero Gravity Competition", grades: "UAE students", type: "Zero-G Flight", desc: "Win zero-gravity flight + experiment in Florida", url: "https://www.mbrsc.ae/" },
+            { agency: "MBRSC", title: "NASA Space Apps Challenge – UAE Edition", grades: "All ages", type: "Hackathon", desc: "Annual hackathon hosted locally in UAE", url: "https://www.spaceappschallenge.org/" },
+            { agency: "MBRSC", title: "Space Explorer Camp", grades: "Ages 10–14", type: "STEM Camp", desc: "Camps with competitions, astronaut meet & STEM workshops", url: "https://www.mbrsc.ae/mbrevents/" }
+        ];
+
+        const contentDiv = document.getElementById('scrollContent');
+
+        // Function to create HTML for a competition or header
+        function createCardHTML(item) {
+            if (item.isHeader) {
+                return `<div class="category-header">${item.category}</div>`;
+            }
+            return `
+                <div class="card" onclick="window.open('${item.url}', '_blank')">
+                    <div class="agency-badge">${item.agency}</div>
+                    <div class="card-title">${item.title}</div>
+                    <div class="card-details">
+                        <div class="detail-item">
+                            <span class="detail-icon">🎓</span>
+                            ${item.grades}
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-icon">⚙️</span>
+                            ${item.type}
+                        </div>
+                    </div>
+                    <div class="card-desc">${item.desc}</div>
+                </div>
+            `;
+        }
+
+        // Render content twice to allow seamless looping
+        function renderContent() {
+            let html = '';
+            competitions.forEach(item => {
+                html += createCardHTML(item);
+            });
+            contentDiv.innerHTML = html + html; // Duplicate for infinite scroll
+        }
+
+        renderContent();
+
+        // Auto-scroll animation logic
+        let scrollY = 0;
+        const scrollSpeed = 0.5; // pixels per frame (adjust for speed)
+
+        function animate() {
+            scrollY += scrollSpeed;
+
+            // If scrolled exactly half the height (meaning we passed the first set of items), reset to 0
+            if (scrollY >= contentDiv.scrollHeight / 2) {
+                scrollY = 0;
+            }
+
+            contentDiv.style.transform = `translateY(-${scrollY}px)`;
+            requestAnimationFrame(animate);
+        }
+
+        // Start animation once fonts and layout are ready
+        window.addEventListener('load', () => {
+            // Slight delay to ensure layout is calculated correctly
+            setTimeout(() => {
+                requestAnimationFrame(animate);
+            }, 500);
+        });
+
+    </script>
+</body>
+
+</html>
