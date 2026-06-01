@@ -11,14 +11,52 @@
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap"
         rel="stylesheet">
     <style>
-        :root {
+        body.dark-theme {
             --bg-color: #050510;
             --accent-blue: #00f0ff;
-            --accent-purple: #8a2be2;
+            --accent-purple: #9d4edd;
             --text-main: #ffffff;
-            --text-muted: #a0a0b0;
+            --text-muted: #a9abbd;
             --card-bg: rgba(255, 255, 255, 0.03);
             --card-border: rgba(255, 255, 255, 0.1);
+            --card-title: #ffffff;
+            --card-desc: #e2e8f0;
+            --badge-bg: rgba(255, 255, 255, 0.08);
+            --glow-color-1: rgba(138, 43, 226, 0.15);
+            --glow-color-2: rgba(0, 240, 255, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.6);
+            --border-hover: var(--accent-blue);
+            --card-box-shadow: 0 10px 30px var(--shadow-color);
+            --header-fade: linear-gradient(180deg, var(--bg-color) 60%, transparent);
+            --grid-opacity: 0.15;
+            --grid-line: rgba(255, 255, 255, 0.04);
+            --panel-bg: rgba(15, 15, 30, 0.7);
+            --panel-border: rgba(255, 255, 255, 0.1);
+            --panel-text: #ffffff;
+        }
+
+        body.light-theme {
+            --bg-color: #eef3f8; /* Soft blue-gray, extremely eye friendly and minimizes glare */
+            --accent-blue: #0284c7; /* Stronger, darker cyan-blue for contrast */
+            --accent-purple: #6d28d9; /* Deep, legible violet */
+            --text-main: #1e293b; /* Deep slate, very readable */
+            --text-muted: #64748b; /* Medium slate for subtitles/secondary text */
+            --card-bg: rgba(255, 255, 255, 0.88); /* Solid white card with high opacity for readability */
+            --card-border: rgba(2, 132, 199, 0.15); /* Soft blue border */
+            --card-title: #0f172a; /* Darkest slate for card titles */
+            --card-desc: #334155;
+            --badge-bg: rgba(2, 132, 199, 0.08);
+            --glow-color-1: rgba(109, 40, 217, 0.08);
+            --glow-color-2: rgba(2, 132, 199, 0.06);
+            --shadow-color: rgba(15, 23, 42, 0.08);
+            --border-hover: var(--accent-blue);
+            --card-box-shadow: 0 10px 25px var(--shadow-color);
+            --header-fade: linear-gradient(180deg, var(--bg-color) 70%, transparent);
+            --grid-opacity: 0.25;
+            --grid-line: rgba(2, 132, 199, 0.06);
+            --panel-bg: rgba(255, 255, 255, 0.85);
+            --panel-border: rgba(2, 132, 199, 0.2);
+            --panel-text: #1e293b;
         }
 
         * {
@@ -35,6 +73,7 @@
             /* Hide scrollbars for the display board */
             display: flex;
             justify-content: center;
+            transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         /* Animated Background Gradient */
@@ -44,10 +83,26 @@
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: radial-gradient(circle at 15% 50%, rgba(138, 43, 226, 0.15), transparent 50%),
-                radial-gradient(circle at 85% 30%, rgba(0, 240, 255, 0.1), transparent 50%);
+            background: radial-gradient(circle at 15% 50%, var(--glow-color-1), transparent 50%),
+                radial-gradient(circle at 85% 30%, var(--glow-color-2), transparent 50%);
             z-index: -1;
             animation: pulseBg 10s infinite alternate ease-in-out;
+            transition: background 0.5s ease;
+        }
+
+        /* Subtle Cosmic Coordinate/Grid Alignment Overlay */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-size: 60px 60px;
+            background-image: 
+                linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+            z-index: -2;
+            transition: opacity 0.5s ease;
         }
 
         @keyframes pulseBg {
@@ -71,13 +126,124 @@
             flex-direction: column;
         }
 
+        /* Floating Sci-Fi Toggle Panel */
+        .control-panel {
+            position: fixed;
+            top: 25px;
+            right: 40px;
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 8px 16px;
+            border-radius: 30px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--card-box-shadow);
+            transition: all 0.5s ease;
+        }
+
+        .control-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: var(--panel-text);
+            text-transform: uppercase;
+            user-select: none;
+        }
+
+        /* Toggle switch */
+        .theme-switch {
+            position: relative;
+            display: inline-block;
+            width: 74px;
+            height: 34px;
+        }
+
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #12122b;
+            border: 1px solid var(--panel-border);
+            transition: .4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 5px;
+            bottom: 4px;
+            background-color: #00f0ff;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
+            transition: .4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        input:checked + .slider {
+            background-color: #0284c7;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(38px);
+            background-color: #ffffff;
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.9);
+        }
+
+        /* Theme icons inside the slider */
+        .slider-icon {
+            font-size: 1rem;
+            user-select: none;
+            z-index: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .slider-icon.sun {
+            color: #ffb703;
+            opacity: 0.3;
+        }
+
+        .slider-icon.moon {
+            color: #00f0ff;
+            opacity: 1;
+        }
+
+        input:checked + .slider .slider-icon.sun {
+            opacity: 1;
+        }
+
+        input:checked + .slider .slider-icon.moon {
+            opacity: 0.3;
+        }
+
         /* Header / Logo Area */
         header {
             padding: 40px 0 20px;
             text-align: center;
             flex-shrink: 0;
             z-index: 10;
-            background: linear-gradient(180deg, var(--bg-color) 60%, transparent);
+            background: var(--header-fade);
+            transition: background 0.5s ease;
         }
 
         h1 {
@@ -90,12 +256,14 @@
             text-transform: uppercase;
             letter-spacing: 4px;
             margin-bottom: 10px;
+            transition: background-image 0.5s ease;
         }
 
         .subtitle {
             font-size: 1.5rem;
             color: var(--text-muted);
             font-weight: 300;
+            transition: color 0.5s ease;
         }
 
         /* Scrolling Area */
@@ -129,22 +297,30 @@
             /* 2 columns */
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            box-shadow: var(--card-box-shadow);
             display: flex;
             flex-direction: column;
             gap: 15px;
-            transition: transform 0.3s ease, border-color 0.3s ease;
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                        border-color 0.3s ease, 
+                        background-color 0.5s ease, 
+                        box-shadow 0.5s ease;
             cursor: pointer;
         }
 
         .card:hover {
-            transform: scale(1.02);
+            transform: scale(1.02) translateY(-4px);
             border-color: var(--accent-blue);
+            box-shadow: 0 15px 35px rgba(0, 240, 255, 0.15);
+        }
+
+        body.light-theme .card:hover {
+            box-shadow: 0 15px 35px rgba(2, 132, 199, 0.15);
         }
 
         .agency-badge {
             align-self: flex-start;
-            background: rgba(255, 255, 255, 0.1);
+            background: var(--badge-bg);
             color: var(--accent-blue);
             padding: 5px 12px;
             border-radius: 50px;
@@ -152,13 +328,15 @@
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 1px;
+            transition: background-color 0.5s ease, color 0.5s ease;
         }
 
         .card-title {
             font-family: 'Space Grotesk', sans-serif;
             font-size: 2rem;
-            color: #fff;
+            color: var(--card-title);
             line-height: 1.2;
+            transition: color 0.5s ease;
         }
 
         .card-details {
@@ -166,6 +344,7 @@
             gap: 20px;
             font-size: 1.1rem;
             color: var(--text-muted);
+            transition: color 0.5s ease;
         }
 
         .detail-item {
@@ -176,33 +355,79 @@
 
         .detail-icon {
             color: var(--accent-purple);
+            transition: color 0.5s ease;
         }
 
         .card-desc {
             font-size: 1.2rem;
             line-height: 1.6;
-            color: #d0d0d0;
+            color: var(--card-desc);
             margin-top: auto;
+            transition: color 0.5s ease;
         }
-
-        /* removed qr placeholder */
 
         /* Category Header in the scroll */
         .category-header {
             width: 100%;
             font-family: 'Space Grotesk', sans-serif;
             font-size: 2.5rem;
-            color: #fff;
+            color: var(--card-title);
             padding: 40px 20px 20px;
-            border-bottom: 2px solid var(--accent-purple);
+            border-bottom: 2px solid var(--cat-header-border);
             margin-bottom: 20px;
             text-align: left;
+            transition: color 0.5s ease, border-bottom-color 0.5s ease;
+        }
+
+        @media (max-width: 768px) {
+            .control-panel {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin: 15px auto 0;
+                width: max-content;
+            }
+            header {
+                padding-top: 20px;
+            }
         }
     </style>
 </head>
 
 <body>
+    <script>
+        // Immediate theme detection to prevent flash of wrong theme
+        (function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlTheme = urlParams.get('theme');
+            const savedTheme = localStorage.getItem('orbitquest-theme');
+            let theme = 'dark'; // default fallback
+            
+            if (urlTheme === 'light' || urlTheme === 'dark') {
+                theme = urlTheme;
+            } else if (savedTheme === 'light' || savedTheme === 'dark') {
+                theme = savedTheme;
+            } else {
+                const hour = new Date().getHours();
+                theme = (hour >= 7 && hour < 18) ? 'light' : 'dark';
+            }
+            document.body.className = theme + '-theme';
+        })();
+    </script>
+
+    <div class="bg-grid"></div>
     <div class="background"></div>
+
+    <div class="control-panel">
+        <span class="control-label">Display Mode</span>
+        <label class="theme-switch">
+            <input type="checkbox" id="themeCheckbox">
+            <span class="slider">
+                <span class="slider-icon moon">🌙</span>
+                <span class="slider-icon sun">☀️</span>
+            </span>
+        </label>
+    </div>
 
     <div class="container">
         <header>
@@ -233,9 +458,9 @@
             { category: "🛰️ Global Competitions (Private & Non-Profit)", isHeader: true },
             { agency: "NSS", title: "Gerard K. O'Neill Space Settlement Contest", grades: "Ages 11–18", type: "Design", desc: "Design space settlements | Open globally", url: "https://nss.org/contests/" },
             { agency: "NSS", title: "Live in a Healthy Space Design Competition", grades: "Ages 12–18", type: "Agriculture", desc: "Design agricultural modules for space settlements", url: "https://nss.org/contests/" },
-            { agency: "Space Foundation", title: "Space Sustainability Competition", grades: "Grades 6–8", type: "Sustainability", desc: "Solve sustainable living in orbit/moon challenges", url: "https://www.spacefoundation.org/" },
+            { agency: "Space Foundation", title: "Space Sustainability Competition", grades: "Grades 6–8", type: "Sustainability", desc: "The National Space Sustainability Competition invites grades 6-8 to rethink how humans can live and work sustainably beyond Earth.", url: "https://swft.space/national-space-day/competition/" },
             { agency: "IAAC", title: "Int. Astronomy & Astrophysics Competition", grades: "High school", type: "Online Contest", desc: "High school students globally | Online | Three-round competition", url: "https://iaac.space/" },
-            { agency: "IOAA", title: "Int. Olympiad on Astronomy & Astrophysics", grades: "High school", type: "Olympiad", desc: "High school students | Annual | Via national committees", url: "https://www.ioaa2025.org/" },
+            { agency: "IOAA", title: "Int. Olympiad on Astronomy & Astrophysics", grades: "High school", type: "Olympiad", desc: "High school students | Annual | Via national committees", url: "https://ioaastrophysics.org/" },
             { agency: "Euro-Asian Astronomical Society", title: "International Astronomy Olympiad (IAO)", grades: "Ages 14–18", type: "Olympiad", desc: "Organized by Euro-Asian Astronomical Society", url: "https://www.issp.ac.ru/iao/" },
             { agency: "ISO", title: "International Space Olympiad", grades: "Grades 5–12", type: "Global Quiz", desc: "Global quiz | Prize: free trip to NASA", url: "https://internationalspaceolympiad.com/" },
             { agency: "MIT / ISS", title: "Zero Robotics", grades: "Middle & high school", type: "Robotics", desc: "Programme ISS robots | Free to join", url: "https://zerorobotics.mit.edu/" },
@@ -303,6 +528,28 @@
             contentDiv.style.transform = `translateY(-${scrollY}px)`;
             requestAnimationFrame(animate);
         }
+
+        // Theme Toggle Controller
+        const themeCheckbox = document.getElementById('themeCheckbox');
+        
+        // Sync toggle switch state with current body class set by immediate execution script
+        themeCheckbox.checked = document.body.classList.contains('light-theme');
+
+        function setTheme(theme) {
+            if (theme === 'light') {
+                document.body.className = 'light-theme';
+                themeCheckbox.checked = true;
+                localStorage.setItem('orbitquest-theme', 'light');
+            } else {
+                document.body.className = 'dark-theme';
+                themeCheckbox.checked = false;
+                localStorage.setItem('orbitquest-theme', 'dark');
+            }
+        }
+
+        themeCheckbox.addEventListener('change', (e) => {
+            setTheme(e.target.checked ? 'light' : 'dark');
+        });
 
         // Start animation once fonts and layout are ready
         window.addEventListener('load', () => {
